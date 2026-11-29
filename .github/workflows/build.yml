@@ -32,7 +32,6 @@ jobs:
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
 
           if [ ! -d android ]; then
-            npx cap init "Absen App" "com.alvairo792.absen" --web-dir app
             npx cap add android
           fi
 
@@ -47,5 +46,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: absen-debug-apk
+          name: pullcable-attendance-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
