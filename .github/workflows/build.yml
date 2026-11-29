@@ -1,3 +1,42 @@
+      - name: Build Capacitor Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Capacitor & Android platform
+        run: |
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+          npx cap sync android
+
       - name: Build Debug APK
         run: |
           cat << 'EOF' >> android/app/build.gradle
@@ -14,4 +53,9 @@
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pullcable-attendance-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
