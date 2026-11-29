@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#1E40AF"/>
+<meta name="apple-mobile-web-app-title" content="PullCable"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>PullCable Attendance</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+:root {
+  --bg:#F7F8FA;--surface:#FFF;--surface-alt:#F0F2F5;
+  --border:#E8EAED;--border-strong:#D1D5DB;
+  --text:#111827;--text-mid:#4B5563;--text-sub:#9CA3AF;
+  --accent:#2563EB;--accent-light:#EEF2FF;--accent-dark:#1D4ED8;
+  --green:#059669;--green-light:#ECFDF5;
+  --red:#DC2626;--red-light:#FEF2F2;
+  --orange:#D97706;--orange-light:#FFFBEB;
+  --purple:#7C3AED;--purple-light:#F5F3FF;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;border:none;outline:none}
+input,select{font-family:'DM Sans',sans-serif;outline:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+#app{display:flex;flex-direction:column;min-height:100vh}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;flex-shrink:0;z-index:10}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-icon{width:32px;height:32px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:800}
+.brand-text{font-family:'Sora',sans-serif;font-weight:800;font-size:14px}
+.brand-sub{font-size:10px;color:var(--text-sub)}
+.logout-btn{background:transparent;color:var(--text-sub);font-size:12px;padding:6px 10px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:4px}
+.logout-btn:active{background:var(--surface-alt)}
+
+.bottom-nav{background:var(--surface);border-top:1px solid var(--border);display:flex;flex-shrink:0;height:60px;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;font-size:9px;font-weight:500;color:var(--text-sub);transition:color .15s;padding:6px 4px}
+.nav-icon{font-size:18px;line-height:1}
+.nav-item.active{color:var(--accent)}
+.nav-item.active .nav-icon{transform:scale(1.1)}
+
+.main-content{flex:1;overflow-y:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card-title{font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text-mid);margin-bottom:5px;letter-spacing:.3px}
+.input-style{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);font-size:13px;color:var(--text);transition:border-color .15s}
+.input-style:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1);background:#fff}
+
+.btn-primary{width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--accent);color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,.3);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:active{transform:scale(.98);background:var(--accent-dark)}
+.btn-green{width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--green);color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(5,150,105,.3);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-green:active{transform:scale(.98)}
+.btn-red{width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--red);color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(220,38,38,.3);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-red:active{transform:scale(.98)}
+.btn-orange{width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--orange);color:#fff;font-size:14px;font-weight:600;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-orange:active{transform:scale(.98)}
+.btn-purple{width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--purple);color:#fff;font-size:14px;font-weight:600;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-purple:active{transform:scale(.98)}
+.btn-outline{padding:8px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:transparent;color:var(--text-mid);font-size:13px;font-weight:500;transition:all .15s}
+.btn-sm{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;border:none;cursor:pointer;transition:all .15s}
+.btn-icon{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:all .15s;color:var(--text-mid)}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.stat-val{font-family:'Sora',sans-serif;font-weight:800;font-size:20px}
+.stat-lbl{font-size:10px;color:var(--text-sub);font-weight:500;letter-spacing:.3px}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.chip.green{background:var(--green-light);color:var(--green)}
+.chip.red{background:var(--red-light);color:var(--red)}
+.chip.orange{background:var(--orange-light);color:var(--orange)}
+.chip.blue{background:var(--accent-light);color:var(--accent)}
+.chip.purple{background:var(--purple-light);color:var(--purple)}
+
+.pin-display{background:var(--surface-alt);border-radius:var(--radius);padding:14px 12px;text-align:center;margin-bottom:10px}
+.pin-dots{font-size:24px;letter-spacing:10px;color:var(--text);font-weight:700;min-height:34px;display:flex;align-items:center;justify-content:center}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.pin-key{padding:14px 0;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-size:18px;font-weight:500;color:var(--text);transition:all .1s}
+.pin-key:active{background:var(--accent-light);color:var(--accent);transform:scale(.95)}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--surface-alt);padding:9px 12px;text-align:left;font-weight:600;font-size:10px;color:var(--text-sub);letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text-mid);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+
+.avatar{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:1000;animation:fadeIn .15s ease}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;animation:slideUp .2s ease}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;display:block}
+.modal-title{font-family:'Sora',sans-serif;font-weight:700;font-size:15px;margin-bottom:18px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:var(--radius);font-size:13px;font-weight:600;color:#fff;box-shadow:var(--shadow-lg);z-index:9999;display:flex;align-items:center;gap:8px;letter-spacing:.3px;animation:toastIn .2s ease;white-space:nowrap;max-width:calc(100vw - 32px)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:var(--text)}
+
+.login-bg{min-height:100vh;background:linear-gradient(135deg,#EEF2FF 0%,#F0FDF4 50%,#FFF7ED 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden;width:100%;max-width:380px}
+.login-tabs{display:flex;border-bottom:1px solid var(--border)}
+.login-tab{flex:1;padding:13px 6px;background:transparent;font-size:12px;font-weight:500;color:var(--text-sub);border-bottom:2px solid transparent;transition:all .15s}
+.login-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.login-body{padding:20px}
+
+.fp-btn{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px;border:2px dashed var(--border-strong);border-radius:var(--radius);background:var(--surface-alt);cursor:pointer;width:100%;transition:all .2s}
+.fp-btn.fp-ok{border-color:var(--green);background:var(--green-light)}
+.fp-btn.fp-loading{border-color:var(--accent);background:var(--accent-light)}
+.fp-btn.fp-err{border-color:var(--red);background:var(--red-light)}
+.fp-icon{font-size:44px;transition:transform .2s}
+.fp-btn.fp-loading .fp-icon{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+.method-tabs{display:flex;background:var(--surface-alt);border-radius:var(--radius-sm);padding:3px;gap:3px;margin-bottom:14px}
+.method-tab{flex:1;padding:8px 6px;border-radius:6px;background:transparent;font-size:11px;font-weight:500;color:var(--text-sub);transition:all .15s;text-align:center}
+.method-tab.active{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:var(--shadow)}
+
+.manual-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* SLIP GAJI PRINT */
+@media print {
+  body * {visibility:hidden!important}
+  #slip-print,#slip-print *{visibility:visible!important}
+  #slip-print{position:fixed;left:0;top:0;width:100%;background:#fff}
+  .topbar,.bottom-nav,.no-print{display:none!important}
+}
+/* ── SLIP GAJI MODERN ── */
+.slip-container{background:#fff;border-radius:16px;overflow:hidden;font-size:11px;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;box-shadow:0 8px 32px rgba(37,99,235,.13),0 1.5px 6px rgba(0,0,0,.07)}
+.slip-header{background:linear-gradient(120deg,#1E40AF 0%,#2563EB 60%,#0ea5e9 100%);display:flex;align-items:center;gap:14px;padding:14px 18px 12px;position:relative;overflow:hidden}
+.slip-header::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;background:rgba(255,255,255,.07);border-radius:50%}
+.slip-header::after{content:'';position:absolute;right:30px;bottom:-40px;width:80px;height:80px;background:rgba(255,255,255,.05);border-radius:50%}
+.slip-logo{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;flex-shrink:0;letter-spacing:0;backdrop-filter:blur(4px)}
+.slip-company h3{font-size:12px;font-weight:700;margin-bottom:3px;color:#fff;letter-spacing:.3px}
+.slip-company p{font-size:9.5px;color:rgba(255,255,255,.75);line-height:1.4}
+.slip-title-bar{background:linear-gradient(90deg,#f0f7ff 0%,#e8f4ff 100%);text-align:center;font-size:12px;font-weight:800;padding:7px 0;letter-spacing:3px;color:#1E40AF;border-bottom:2px solid #dbeafe;text-transform:uppercase}
+.slip-meta{display:grid;grid-template-columns:1fr 1fr;padding:10px 16px;border-bottom:1.5px solid #e8edf5;background:#fafcff;gap:4px}
+.slip-meta-col{display:flex;flex-direction:column;gap:3px}
+.slip-meta-row{display:flex;gap:4px;font-size:9.5px;align-items:baseline}
+.slip-meta-lbl{min-width:78px;color:#64748b;font-weight:500}
+.slip-meta-sep{color:#94a3b8}
+.slip-meta-val{font-weight:700;color:#1e293b}
+.slip-body{display:grid;grid-template-columns:1fr 1fr;border-bottom:1.5px solid #e8edf5}
+.slip-att{border-right:1.5px solid #e8edf5}
+.slip-section-title{background:linear-gradient(90deg,#1E40AF,#2563EB);color:#fff;padding:5px 10px;font-weight:700;font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+.slip-att table{font-size:8.5px;width:100%;border-collapse:collapse}
+.slip-att th{background:#f1f5fd;padding:4px 6px;font-size:8px;border-bottom:1px solid #dbeafe;text-align:center;color:#3b82f6;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.slip-att th.date-th{text-align:left}
+.slip-att td{padding:3px 6px;border-bottom:1px solid #f1f5f9;text-align:center;color:#374151}
+.slip-att td.date-col{text-align:left;color:#1e293b;font-weight:500}
+.slip-att tr:hover{background:#f8faff}
+.slip-att tr.row-holiday{background:#fff0f0}
+.slip-att tr.row-sunday{background:#fff8ed}
+.slip-att tr.row-saturday{background:#fffbeb}
+.slip-att tr.row-total{background:linear-gradient(90deg,#eff6ff,#f0fdf4);font-weight:700;font-size:9px;border-top:1.5px solid #bfdbfe}
+.slip-pay{background:#fff}
+.slip-pay-row{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;border-bottom:1px solid #f1f5f9;font-size:9.5px;gap:4px}
+.slip-pay-row.section-head{background:#f8faff;font-weight:700;color:#1E40AF;font-size:9.5px;border-bottom:1.5px solid #dbeafe}
+.slip-pay-row.total-row{background:linear-gradient(90deg,#eff6ff,#f0fdf4);font-weight:700;font-size:10.5px;border-top:2px solid #2563EB;border-bottom:none}
+.slip-pay-row.deduct-row{background:#fff8f8}
+.pay-lbl{color:#374151;font-weight:500;flex-shrink:0}
+.pay-val{font-weight:700;color:#1e293b;text-align:right;white-space:nowrap}
+.pay-val.green{color:#059669}
+.pay-val.blue{color:#2563EB}
+.pay-calc{color:#94a3b8;font-size:8px;margin:0 4px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slip-net{padding:10px 14px;background:linear-gradient(120deg,#1E40AF 0%,#2563EB 60%,#0ea5e9 100%);display:flex;justify-content:space-between;align-items:center}
+.slip-net-lbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.5px}
+.slip-net-val{font-size:16px;font-weight:900;color:#fff;letter-spacing:.5px}
+.slip-signs{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 16px;gap:8px;background:#fafcff;border-top:1.5px solid #e8edf5}
+.slip-sign{display:flex;flex-direction:column;align-items:center;gap:28px;font-size:9.5px}
+.slip-sign .sign-title{font-size:9px;color:#64748b;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.slip-sign .sign-name{border-top:1.5px solid #2563EB;padding-top:4px;width:90px;text-align:center;font-weight:700;color:#1e293b;font-size:9px}
+
+/* preview slip di HP: bisa digeser ke samping */
+.modal-sheet #slip-print{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.modal-sheet #slip-print .slip-container{min-width:620px}
+
+@media(min-width:480px){
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ══════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════
+const ADMIN={u:"admin",p:"admin123"};
+const COMPANY={name:"PT. BERLIAN PALU GADA PERKASA",address:"Kantor: Toyomerto, Kerc. Kramatwatu, Kabupateen Serang Banten Kode pos 42616."};
+
+// Default jam kerja per tipe hari (bisa diubah admin)
+const DEFAULT_SCHEDULE={
+  weekday:{in:"07:00",out:"17:00",hours:10}, // Senin-Jumat
+  saturday:{in:"07:00",out:"16:00",hours:9}, // Sabtu
+  sunday:{in:"07:00",out:"15:00",hours:8},   // Minggu
+  holiday:{in:"07:00",out:"15:00",hours:8},  // Tanggal merah
+};
+
+// ══════════════════════════════════════
+// DB
+// ══════════════════════════════════════
+const DB={
+  load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}},
+  save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+};
+
+const SEED_EMP=[
+  {id:"E001",name:"Budi Santoso",nik:"3201010101010001",jabatan:"Cable Puller",departemen:"Lapangan",proyek:"LAWE-LAWE",tarif:185000,pin:"1234",hasFp:false,active:true},
+  {id:"E002",name:"Agus Wirawan",nik:"3201010101010002",jabatan:"Rigger",departemen:"Lapangan",proyek:"LAWE-LAWE",tarif:200000,pin:"2345",hasFp:false,active:true},
+  {id:"E003",name:"Dede Supriatna",nik:"3201010101010003",jabatan:"Cable Puller",departemen:"Lapangan",proyek:"LAWE-LAWE",tarif:185000,pin:"3456",hasFp:false,active:true},
+  {id:"E004",name:"Rendi Prasetyo",nik:"3201010101010004",jabatan:"Supervisor",departemen:"Manajemen",proyek:"LAWE-LAWE",tarif:350000,pin:"4567",hasFp:false,active:true},
+];
+
+let S={
+  employees:DB.load("pc_emp4",SEED_EMP),
+  attendance:DB.load("pc_att4",{}),
+  bonuses:DB.load("pc_bon4",{}),
+  overtime:DB.load("pc_ot4",{}),   // {empId: [{id,date,jam,tarifJam,ket}]}
+  fpCreds:DB.load("pc_fp4",{}),
+  bioCreds:DB.load("pc_bio4",{}),
+  schedule:DB.load("pc_sched4",JSON.parse(JSON.stringify(DEFAULT_SCHEDULE))),
+  holidays:DB.load("pc_hol4",[]),
+  closingDay:DB.load("pc_close4",25),
+  role:"admin",
+  page:"dashboard",
+  tab:"admin",
+  loginPin:"",
+  absMethod:"pin",
+  absSelEmp:"",
+  absPinVal:"",
+  absFpSt:"idle",
+  absManualDate:nowKey(),
+  absManualTimeIn:"08:00",
+  absManualTimeOut:"17:00",
+  absManualMode:"both",
+  karFilter:"all",
+  tsMonth:localKey().slice(0,7),
+  dashMonth:localKey().slice(0,7),
+  repMonth:localKey().slice(0,7),
+  slipEmp:"",
+  slipMonth:localKey().slice(0,7),
+  loginFpSt:"idle",
+  loginFpSelEmp:"",
+  repTab:"ringkasan",
+  otSelEmp:"",
+  otDate:nowKey(),
+  otJam:"",
+  otTarifJam:"",
+  otKet:"",
+  toastTimer:null,
+  modal:null,
+};
+
+let _saveWarned=false;
+function persist(){
+  const ok=[
+    DB.save("pc_emp4",S.employees),
+    DB.save("pc_att4",S.attendance),
+    DB.save("pc_bon4",S.bonuses),
+    DB.save("pc_ot4",S.overtime),
+    DB.save("pc_fp4",S.fpCreds),
+    DB.save("pc_bio4",S.bioCreds),
+    DB.save("pc_sched4",S.schedule),
+    DB.save("pc_hol4",S.holidays),
+    DB.save("pc_close4",S.closingDay)
+  ].every(Boolean);
+  if(ok){DB.save("pc_lastsave",Date.now());_saveWarned=false;}
+  else if(!_saveWarned){_saveWarned=true;showToast("Data GAGAL tersimpan di perangkat! Segera unduh cadangan.","err");}
+}
+// Minta browser agar penyimpanan tidak dihapus otomatis saat memori HP penuh
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+function localKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function nowKey(){return localKey(new Date());}
+function fmtKey(ts){return localKey(new Date(ts));}
+function fmt(ts){return new Date(ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});}
+function fmtDate(ts){return new Date(ts).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});}
+function fmtDateShort(dateStr){
+  const d=new Date(dateStr);
+  return d.toLocaleDateString("id-ID",{day:"2-digit",month:"short"});
+}
+function fmtDateLong(dateStr){
+  const d=new Date(dateStr);
+  return d.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+}
+function dayName(dateStr){
+  const d=new Date(dateStr);
+  return d.toLocaleDateString("id-ID",{weekday:"short"});
+}
+function isWeekend(dateStr){
+  const d=new Date(dateStr).getDay();
+  return d===0||d===6;
+}
+function diffH(a,b){
+  let h=((b||Date.now())-a)/3600000;
+  if(h<0)h+=24; // koreksi lewat tengah malam
+  return+Math.max(0,h).toFixed(2);
+}
+function idr(n){if(!n||isNaN(n))return "Rp. -";return "Rp. "+Math.round(n).toLocaleString("id-ID");}
+function idrShort(n){if(!n||isNaN(n))return "-";return Math.round(n).toLocaleString("id-ID");}
+const AV_CLR=["#2563EB","#059669","#D97706","#7C3AED","#DB2777","#0891B2"];
+function avColor(name){return AV_CLR[name.charCodeAt(0)%AV_CLR.length];}
+function initials(name){return name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();}
+function genId(){return "E"+String(Date.now()).slice(-6);}
+function makeTs(dateStr,timeStr){return new Date(dateStr+"T"+timeStr+":00").getTime();}
+
+function todayRec(empId){return(S.attendance[nowKey()]||{})[empId]||{};}
+
+// Ambil tipe hari: weekday / saturday / sunday / holiday
+function dayType(dateStr){
+  if(S.holidays.includes(dateStr))return"holiday";
+  const d=new Date(dateStr).getDay();
+  if(d===0)return"sunday";
+  if(d===6)return"saturday";
+  return"weekday";
+}
+// Jam normal (standar) untuk satu tanggal
+function stdHours(dateStr){return S.schedule[dayType(dateStr)].hours;}
+// Jam masuk/pulang standar
+function stdIn(dateStr){return S.schedule[dayType(dateStr)].in;}
+function stdOut(dateStr){return S.schedule[dayType(dateStr)].out;}
+
+// Periode tutup buku: tgl (closing+1) bulan lalu s/d tgl closing bulan ini
+// month = "YYYY-MM"
+function getPeriod(month){
+  const [yr,mo]=month.split("-").map(Number);
+  const cd=S.closingDay;
+  // start: tanggal (cd+1) bulan sebelumnya
+  let startYear=yr, startMonth=mo-1;
+  if(startMonth<1){startMonth=12;startYear--;}
+  // Pastikan cd+1 valid untuk bulan start
+  const startDay=cd+1;
+  const start=new Date(startYear,startMonth-1,startDay);
+  const end=new Date(yr,mo-1,cd);
+  return{start,end,
+    startStr:localKey(start),
+    endStr:localKey(end),
+    label:start.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})+" – "+end.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
+  };
+}
+
+// Ambil semua absensi dalam periode (bukan hanya 1 bulan)
+function periodAtt(empId,month){
+  const {startStr,endStr}=getPeriod(month);
+  return Object.entries(S.attendance)
+    .filter(([k])=>k>=startStr&&k<=endStr)
+    .map(([k,day])=>({date:k,rec:day[empId]||null}))
+    .filter(e=>e.rec&&e.rec.in)
+    .sort((a,b)=>a.date>b.date?1:-1);
+}
+
+// Ambil baris lembur karyawan dalam periode tertentu
+function getOtInPeriod(empId, month){
+  const {startStr,endStr}=getPeriod(month);
+  const rows=(S.overtime[empId]||[]);
+  return rows.filter(r=>r.date>=startStr&&r.date<=endStr);
+}
+
+function calcPay(empId,month){
+  const emp=S.employees.find(e=>e.id===empId);
+  if(!emp)return{days:0,regularH:0,otH:0,otRp:0,regular:0,ot:0,bonus:0,total:0,tarifJam:0,otRows:[]};
+  const att=periodAtt(empId,month);
+
+  // Jam kerja normal dari absensi
+  let rH=0;
+  att.forEach(({date,rec})=>{
+    if(!rec.in)return;
+    const h=rec.out?diffH(rec.in,rec.out):stdHours(date);
+    const norm=stdHours(date);
+    rH+=Math.min(h,norm);
+  });
+
+  // Lembur: sum baris lembur per tanggal dalam periode
+  const otRows=getOtInPeriod(empId,month);
+  let totalOtH=0, totalOtRp=0;
+  otRows.forEach(r=>{
+    const jam=parseFloat(r.jam)||0;
+    const tarifJam=parseFloat(r.tarifJam)||0;
+    totalOtH+=jam;
+    totalOtRp+=Math.round(jam*tarifJam);
+  });
+
+  const defaultTarifJam=Math.round(emp.tarif/S.schedule.weekday.hours);
+  // Tarif jam dari input manual lembur (rata-rata tertimbang), fallback ke default
+  const tarifJamDisplay=totalOtH>0?Math.round(totalOtRp/totalOtH):defaultTarifJam;
+  const regular=Math.round(emp.tarif*att.length);
+  const bonus=(S.bonuses[month]||{})[empId]||0;
+  return{
+    days:att.length,
+    regularH:+rH.toFixed(2),
+    otH:+totalOtH.toFixed(2),
+    otRp:totalOtRp,
+    regular,
+    ot:totalOtRp,
+    bonus,
+    total:regular+totalOtRp+bonus,
+    tarifJam:tarifJamDisplay,
+    otRows
+  };
+}
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+function render(){
+  const root=document.getElementById("app");
+  root.innerHTML=renderShell();
+  attachEvents();
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg,type="ok"){
+  if(S.toastTimer)clearTimeout(S.toastTimer);
+  $(".toast")?.remove();
+  const t=document.createElement("div");
+  t.className="toast";
+  t.style.background=type==="ok"?"var(--green)":type==="warn"?"var(--orange)":"var(--red)";
+  t.innerHTML=`<span>${type==="ok"?"✓":type==="warn"?"⚠":"✕"}</span> ${msg}`;
+  document.body.appendChild(t);
+  S.toastTimer=setTimeout(()=>{t.style.transition="all .2s";t.style.opacity="0";setTimeout(()=>t.remove(),200);},3200);
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function showModal(html,cb){
+  $(".modal-overlay")?.remove();
+  const ov=document.createElement("div");
+  ov.className="modal-overlay";
+  ov.innerHTML=`<div class="modal-sheet">${html}</div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{if(e.target===ov)ov.remove();});
+  if(cb)setTimeout(cb,40);
+}
+function closeModal(){$(".modal-overlay")?.remove();}
+
+// ══════════════════════════════════════
+// HTML HELPERS
+// ══════════════════════════════════════
+function av(name,sz=32,r=9){
+  return `<div class="avatar" style="width:${sz}px;height:${sz}px;border-radius:${r}px;background:${avColor(name)}">${initials(name)}</div>`;
+}
+function fld(label,inner){return `<div class="field"><label>${label}</label>${inner}</div>`;}
+function inp(id,type,ph,val="",extra=""){return `<input class="input-style" id="${id}" type="${type}" placeholder="${ph}" value="${val}" ${extra}/>`;}
+function sel(id,opts,cur=""){return `<select class="input-style" id="${id}">${opts.map(o=>`<option value="${o.v}"${o.v===cur?" selected":""}>${o.l}</option>`).join("")}</select>`;}
+
+
+// ══════════════════════════════════════
+// BIOMETRIK ASLI (sensor sidik jari HP)
+// - Di browser/PWA (HTTPS): WebAuthn platform authenticator
+// - Di APK Capacitor: plugin NativeBiometric (lihat README)
+// - Selalu ada PIN cadangan bila sensor gagal / tidak tersedia
+// ══════════════════════════════════════
+const Bio={
+  native(){
+    const C=window.Capacitor;
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.NativeBiometric)return C.Plugins.NativeBiometric;
+    return null;
+  },
+  async available(){
+    const n=this.native();
+    if(n){try{const r=await n.isAvailable();return !!(r&&r.isAvailable);}catch(e){return false;}}
+    if(window.PublicKeyCredential&&window.isSecureContext&&navigator.credentials){
+      try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(e){return false;}
+    }
+    return false;
+  },
+  b64(buf){let t="";new Uint8Array(buf).forEach(b=>t+=String.fromCharCode(b));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");},
+  unb64(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";const bin=atob(str);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;},
+  async enroll(emp){
+    const n=this.native();
+    if(n){
+      await n.verifyIdentity({reason:"Daftarkan sidik jari "+emp.name,title:"Daftarkan Sidik Jari",subtitle:emp.name,useFallback:false,maxAttempts:3});
+      return{type:"native"};
+    }
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"PullCable Attendance"},
+      user:{id:new TextEncoder().encode(emp.id),name:emp.nik||emp.id,displayName:emp.name},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},
+      attestation:"none",timeout:60000
+    }});
+    return{type:"webauthn",id:this.b64(cred.rawId)};
+  },
+  async verify(empId){
+    const c=S.bioCreds[empId];
+    if(!c)throw new Error("not-enrolled");
+    if(c.type==="native"){
+      const n=this.native();
+      if(!n)throw new Error("native-missing");
+      await n.verifyIdentity({reason:"Absensi dengan sidik jari",title:"Verifikasi Sidik Jari",useFallback:false,maxAttempts:3});
+      return true;
+    }
+    await navigator.credentials.get({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{type:"public-key",id:this.unb64(c.id),transports:["internal"]}],
+      userVerification:"required",timeout:60000
+    }});
+    return true;
+  }
+};
+
+async function bioEnrollFlow(empId){
+  const emp=S.employees.find(e=>e.id===empId);
+  if(!emp)return;
+  if(!(await Bio.available())){
+    showToast("Sensor tidak tersedia di sini — absen memakai PIN cadangan","warn");return;
+  }
+  showToast("Tempelkan jari pada sensor HP…","warn");
+  try{
+    const c=await Bio.enroll(emp);
+    S.bioCreds={...S.bioCreds,[empId]:c};
+    persist();render();
+    showToast("👆 Sidik jari "+emp.name+" terdaftar");
+  }catch(e){
+    showToast("Pendaftaran sidik jari dibatalkan — PIN cadangan tetap aktif","warn");
+  }
+}
+
+// ══════════════════════════════════════
+// FINGERPRINT (PIN CADANGAN) (PIN-based, tanpa WebAuthn/HTTPS)
+// Fingerprint = PIN khusus 4 digit berbeda dari PIN login
+// Disimpan di fpCreds: {empId: "1234"}
+// ══════════════════════════════════════
+
+// State untuk modal fingerprint register & verify
+let fpModalState={pin:"",confirm:"",step:"enter"}; // step: enter|confirm|success|verify
+
+function fpRegister(empId){
+  return new Promise((resolve,reject)=>{
+    fpModalState={pin:"",confirm:"",step:"enter",empId};
+    showModal(buildFpRegisterModal(),()=>{});
+  });
+}
+
+function buildFpRegisterModal(){
+  const ms=fpModalState;
+  const isConfirm=ms.step==="confirm";
+  const title=isConfirm?"🔁 Konfirmasi PIN Cadangan":"👆 PIN Cadangan Sidik Jari";
+  const sub=isConfirm?"Masukkan PIN yang sama sekali lagi":"Buat PIN 4 digit — dipakai bila sensor gagal";
+  const pinLen=isConfirm?ms.confirm.length:ms.pin.length;
+  return `
+  <span class="modal-handle"></span>
+  <div class="modal-title">${title}</div>
+  <p style="font-size:12px;color:var(--text-sub);margin-bottom:14px;text-align:center">${sub}</p>
+  <div style="background:var(--surface-alt);border-radius:var(--radius);padding:14px 12px;text-align:center;margin-bottom:10px">
+    <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px">${isConfirm?"Konfirmasi PIN":"PIN Baru"}</div>
+    <div style="font-size:24px;letter-spacing:10px;font-weight:700;min-height:34px;display:flex;align-items:center;justify-content:center">${"●".repeat(pinLen)||"─────"}</div>
+  </div>
+  <div class="pin-grid">
+    ${[1,2,3,4,5,6,7,8,9,"","0","⌫"].map(k=>`
+    <button class="pin-key" onclick="fpRegPinKey('${k}')">${k}</button>`).join("")}
+  </div>
+  <button class="btn-outline" style="width:100%;margin-top:10px" onclick="closeModal()">Batal</button>`;
+}
+
+function fpRegPinKey(k){
+  const ms=fpModalState;
+  const isConfirm=ms.step==="confirm";
+  if(k==="⌫"){
+    if(isConfirm)ms.confirm=ms.confirm.slice(0,-1);
+    else ms.pin=ms.pin.slice(0,-1);
+    $(".modal-sheet").innerHTML=buildFpRegisterModal();
+    return;
+  }
+  if(isConfirm){
+    ms.confirm+=k;
+    if(ms.confirm.length>=4){
+      if(ms.confirm===ms.pin){
+        // Save fingerprint PIN
+        S.fpCreds={...S.fpCreds,[ms.empId]:ms.pin};
+        S.employees=S.employees.map(e=>e.id===ms.empId?{...e,hasFp:true}:e);
+        persist();
+        closeModal();
+        const emp=S.employees.find(e=>e.id===ms.empId);
+        render();
+        bioEnrollFlow(ms.empId);
+      } else {
+        ms.confirm="";
+        showToast("PIN tidak cocok, coba lagi","err");
+        $(".modal-sheet").innerHTML=buildFpRegisterModal();
+      }
+    } else {
+      $(".modal-sheet").innerHTML=buildFpRegisterModal();
+    }
+  } else {
+    ms.pin+=k;
+    if(ms.pin.length>=4){
+      ms.step="confirm";ms.confirm="";
+      $(".modal-sheet").innerHTML=buildFpRegisterModal();
+    } else {
+      $(".modal-sheet").innerHTML=buildFpRegisterModal();
+    }
+  }
+}
+
+// Verify fingerprint: show PIN pad, resolve with empId on success
+let fpVerifyState={pin:"",empId:"",resolve:null,reject:null};
+
+function fpVerify(empId){
+  if(!S.bioCreds[empId])return fpVerifyPin(empId);
+  showToast("Tempelkan jari pada sensor HP…","warn");
+  return Bio.verify(empId).then(()=>true).catch(()=>{
+    showToast("Sidik jari gagal — gunakan PIN cadangan","warn");
+    return fpVerifyPin(empId);
+  });
+}
+function fpVerifyPin(empId){
+  return new Promise((resolve,reject)=>{
+    fpVerifyState={pin:"",empId,resolve,reject};
+    showModal(buildFpVerifyModal(),()=>{});
+  });
+}
+
+function buildFpVerifyModal(){
+  const pinLen=fpVerifyState.pin.length;
+  return `
+  <span class="modal-handle"></span>
+  <div class="modal-title">👆 Verifikasi Sidik Jari</div>
+  <p style="font-size:12px;color:var(--text-sub);margin-bottom:14px;text-align:center">Masukkan PIN cadangan sidik jari</p>
+  <div style="background:var(--surface-alt);border-radius:var(--radius);padding:14px 12px;text-align:center;margin-bottom:10px">
+    <div style="font-size:24px;letter-spacing:10px;font-weight:700;min-height:34px;display:flex;align-items:center;justify-content:center">${"●".repeat(pinLen)||"─────"}</div>
+  </div>
+  <div class="pin-grid">
+    ${[1,2,3,4,5,6,7,8,9,"","0","⌫"].map(k=>`
+    <button class="pin-key" onclick="fpVerPinKey('${k}')">${k}</button>`).join("")}
+  </div>
+  <button class="btn-outline" style="width:100%;margin-top:10px" onclick="fpVerCancel()">Batal</button>`;
+}
+
+function fpVerPinKey(k){
+  if(k==="⌫"){fpVerifyState.pin=fpVerifyState.pin.slice(0,-1);$(".modal-sheet").innerHTML=buildFpVerifyModal();return;}
+  fpVerifyState.pin+=k;
+  if(fpVerifyState.pin.length>=4){
+    const saved=S.fpCreds[fpVerifyState.empId];
+    if(fpVerifyState.pin===saved){
+      closeModal();
+      fpVerifyState.resolve&&fpVerifyState.resolve(true);
+    } else {
+      fpVerifyState.pin="";
+      showToast("PIN sidik jari salah","err");
+      $(".modal-sheet").innerHTML=buildFpVerifyModal();
+    }
+  } else {
+    $(".modal-sheet").innerHTML=buildFpVerifyModal();
+  }
+}
+
+function fpVerCancel(){
+  closeModal();
+  fpVerifyState.reject&&fpVerifyState.reject(new Error("Dibatalkan"));
+}
+
+// ══════════════════════════════════════
+// SHELL
+// ══════════════════════════════════════
+function renderShell(){
+  const pages=[
+    {id:"dashboard",icon:"📊",lbl:"Dashboard"},
+    {id:"absensi",icon:"📍",lbl:"Absensi"},
+    {id:"karyawan",icon:"👥",lbl:"Karyawan"},
+    {id:"laporan",icon:"📋",lbl:"Laporan"},
+    {id:"pengaturan",icon:"⚙️",lbl:"Pengaturan"}
+  ];
+
+  return `
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="brand-icon">⚡</div>
+      <div><div class="brand-text">PullCable</div><div class="brand-sub">Absensi & Penggajian</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--text-sub)">${new Date().toLocaleDateString("id-ID",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}</div>
+  </div>
+  <div class="main-content">
+    ${S.page==="dashboard"?renderDash():S.page==="absensi"?renderAbsensi():S.page==="karyawan"?renderKaryawan():S.page==="pengaturan"?renderPengaturan():renderLaporan()}
+  </div>
+  <nav class="bottom-nav">
+    ${pages.map(p=>`<button class="nav-item${S.page===p.id?" active":""}" onclick="S.page='${p.id}';render()">
+      <span class="nav-icon">${p.icon}</span>${p.lbl}</button>`).join("")}
+  </nav>`;
+}
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+function renderDash(){
+  const today=nowKey();
+  const todayAtt=S.attendance[today]||{};
+  const active=S.employees.filter(e=>e.active);
+  const hadir=active.filter(e=>todayAtt[e.id]?.in&&!todayAtt[e.id]?.out).length;
+  const pulang=active.filter(e=>todayAtt[e.id]?.out).length;
+  const absen=active.length-hadir-pulang;
+
+  const mon=S.dashMonth;
+  let totalGaji=0;
+  active.forEach(e=>{totalGaji+=calcPay(e.id,mon).total;});
+
+  return `
+  <div class="section-header">
+    <div class="section-title">📊 Dashboard</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <input type="month" class="input-style" style="padding:6px 10px;font-size:12px;width:auto" value="${S.dashMonth}" onchange="S.dashMonth=this.value;render()"/>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${active.length}</div><div class="stat-lbl">TOTAL KARYAWAN</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${hadir}</div><div class="stat-lbl">HADIR HARI INI</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--orange)">${pulang}</div><div class="stat-lbl">SUDAH PULANG</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">${absen}</div><div class="stat-lbl">TIDAK HADIR</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">💰 Estimasi Gaji Bulan ${mon}</div>
+    <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--green)">${idr(totalGaji)}</div>
+    <div style="font-size:11px;color:var(--text-sub);margin-top:4px">Dari ${active.length} karyawan aktif</div>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 Status Hari Ini — ${fmtDateLong(today)}</div>
+    ${active.map(e=>{
+      const rec=todayRec(e.id);
+      const st=rec.out?"Pulang":rec.in?"Hadir":"Absen";
+      const stColor=rec.out?"orange":rec.in?"green":"red";
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+        ${av(e.name)}
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600">${e.name}</div>
+          <div style="font-size:11px;color:var(--text-sub)">${e.jabatan}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="chip ${stColor}">${st}</span>
+          ${rec.in?`<div style="font-size:10px;color:var(--text-sub);margin-top:2px">IN ${fmt(rec.in)}${rec.out?" • OUT "+fmt(rec.out):""}</div>`:""}
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// ABSENSI
+// ══════════════════════════════════════
+function renderAbsensi(){
+  const method=S.absMethod;
+  const emps=S.employees.filter(e=>e.active);
+
+  const curEmpId=S.absSelEmp;
+  const curEmp=S.employees.find(e=>e.id===curEmpId);
+  const rec=curEmp?todayRec(curEmpId):{};
+
+  return `
+  <div class="section-title" style="margin-bottom:14px">📍 Absensi</div>
+
+  <div class="method-tabs">
+    <button class="method-tab${method==="pin"?" active":""}" onclick="S.absMethod='pin';render()">🔢 PIN</button>
+    <button class="method-tab${method==="fp"?" active":""}" onclick="S.absMethod='fp';render()">👆 Sidik Jari</button>
+    <button class="method-tab${method==="manual"?" active":""}" onclick="S.absMethod='manual';render()">✏️ Manual</button>
+  </div>
+
+  ${method==="pin"?renderAbsensiPIN(emps,curEmpId,curEmp,rec):""}
+  ${method==="fp"?renderAbsensiFP(emps):""}
+  ${method==="manual"?renderAbsensiManual(emps):""}
+  `;
+}
+
+function renderAbsensiPIN(emps,curEmpId,curEmp,rec){
+  const pinLen=S.absPinVal.length;
+  const today=nowKey();
+  return `
+  <div class="card">
+    <div class="card-title">🔢 Absensi PIN</div>
+    ${fld("Pilih Karyawan",sel("abse",emps.map(e=>({v:e.id,l:e.name})),curEmpId))}
+    ${curEmp?`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px;background:var(--surface-alt);border-radius:var(--radius)">
+      ${av(curEmp.name,44,12)}
+      <div>
+        <div style="font-weight:700;font-size:14px">${curEmp.name}</div>
+        <div style="font-size:11px;color:var(--text-sub)">${curEmp.jabatan}</div>
+        ${rec.in?`<div style="font-size:11px;margin-top:2px">IN: ${fmt(rec.in)}${rec.out?" | OUT: "+fmt(rec.out):""}</div>`:""}
+      </div>
+    </div>`:""}
+    <div class="pin-display">
+      <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px">Masukkan PIN</div>
+      <div class="pin-dots">${"●".repeat(pinLen)||"─────"}</div>
+    </div>
+    <div class="pin-grid">
+      ${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>`
+      <button class="pin-key" onclick="${k==="⌫"?"S.absPinVal=S.absPinVal.slice(0,-1)":"S.absPinVal+='"+k+"'"}${k!=="⌫"?";if(S.absPinVal.length>=4)doAbsensiPin()":""};render()">${k}</button>`).join("")}
+    </div>
+  </div>
+  ${renderAttHistory(curEmpId)}`;
+}
+
+function doAbsensiPin(){
+  const empId=$("#abse")?.value;
+  const emp=S.employees.find(e=>e.id===empId);
+  if(!emp){showToast("Pilih karyawan","warn");S.absPinVal="";render();return;}
+  if(S.absPinVal!==emp.pin){showToast("PIN salah","err");S.absPinVal="";render();return;}
+  doRecordAtt(empId);
+  S.absPinVal="";
+}
+
+function doRecordAtt(empId,dateStr,timeInStr,timeOutStr){
+  const key=dateStr||nowKey();
+  if(!S.attendance[key])S.attendance[key]={};
+  const rec=S.attendance[key][empId]||{};
+  const ts=Date.now();
+
+  if(dateStr&&timeInStr){
+    // manual mode
+    const newRec={...rec};
+    if(timeInStr)newRec.in=makeTs(dateStr,timeInStr);
+    if(timeOutStr)newRec.out=makeTs(dateStr,timeOutStr);
+    S.attendance[key][empId]=newRec;
+    persist();
+    const emp=S.employees.find(e=>e.id===empId);
+    showToast("✅ Absensi "+emp.name+" disimpan");
+    return;
+  }
+
+  if(!rec.in){
+    S.attendance[key][empId]={...rec,in:ts};
+    persist();
+    const emp=S.employees.find(e=>e.id===empId);
+    showToast("✅ "+emp.name+" CHECK IN "+fmt(ts));
+  } else if(!rec.out){
+    S.attendance[key][empId]={...rec,out:ts};
+    persist();
+    const emp=S.employees.find(e=>e.id===empId);
+    const h=diffH(rec.in,ts);
+    showToast("🏠 "+emp.name+" CHECK OUT • "+h+"j");
+  } else {
+    showToast("Sudah absen masuk & pulang hari ini","warn");
+  }
+  render();
+}
+
+function renderAbsensiFP(emps){
+  return `
+  <div class="card">
+    <div class="card-title">👆 Absensi Sidik Jari</div>
+    ${fld("Pilih Karyawan",sel("absfpe",emps.map(e=>({v:e.id,l:e.name})),S.absSelEmp))}
+    <button class="fp-btn fp-idle" onclick="doAbsensiFP()">
+      <div class="fp-icon">👆</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text-mid)">Tap → Tempelkan jari pada sensor</div>
+    </button>
+    <p style="font-size:10px;color:var(--text-sub);text-align:center;margin-top:8px">💡 Jika sensor gagal, otomatis diminta PIN cadangan</p>
+  </div>
+  ${renderAttHistory(S.absSelEmp)}`;
+}
+
+function doAbsensiFP(){
+  const empId=$("#absfpe")?.value;
+  S.absSelEmp=empId;
+  if(!empId){showToast("Pilih karyawan","warn");return;}
+  const emp=S.employees.find(e=>e.id===empId);
+  if(!emp||!emp.hasFp){showToast("Fingerprint belum terdaftar","warn");return;}
+  fpVerify(empId).then(()=>{
+    doRecordAtt(empId);
+    render();
+  }).catch(()=>{});
+}
+
+function renderAbsensiManual(emps){
+  const mode=S.absManualMode;
+  return `
+  <div class="card">
+    <div class="card-title">✏️ Absensi Manual</div>
+    ${fld("Pilih Karyawan",sel("absmane",emps.map(e=>({v:e.id,l:e.name})),S.absSelEmp))}
+    ${fld("Tanggal",inp("absmandate","date","",S.absManualDate))}
+    <div class="method-tabs" style="margin-bottom:10px">
+      <button class="method-tab${mode==="in"?" active":""}" onclick="S.absManualMode='in';render()">Masuk Saja</button>
+      <button class="method-tab${mode==="out"?" active":""}" onclick="S.absManualMode='out';render()">Pulang Saja</button>
+      <button class="method-tab${mode==="both"?" active":""}" onclick="S.absManualMode='both';render()">Masuk & Pulang</button>
+    </div>
+    ${mode!=="out"?fld("Jam Masuk",inp("absmanti","time","",S.absManualTimeIn)):""}
+    ${mode!=="in"?fld("Jam Pulang",inp("absmanto","time","",S.absManualTimeOut)):""}
+    <button class="btn-primary" onclick="doAbsensiManual()">💾 Simpan Absensi</button>
+  </div>
+  ${renderAttHistory(S.absSelEmp)}`;
+}
+
+function doAbsensiManual(){
+  const empId=$("#absmane")?.value;
+  const date=$("#absmandate")?.value;
+  const tin=S.absManualMode!=="out"?$("#absmanti")?.value:"";
+  const tout=S.absManualMode!=="in"?$("#absmanto")?.value:"";
+  S.absSelEmp=empId;
+  S.absManualDate=date;
+  if(tin)S.absManualTimeIn=tin;
+  if(tout)S.absManualTimeOut=tout;
+  if(!empId){showToast("Pilih karyawan","warn");return;}
+  if(!date){showToast("Isi tanggal","warn");return;}
+  if(!S.attendance[date])S.attendance[date]={};
+  const existing=S.attendance[date][empId]||{};
+  const updated={...existing};
+  if(tin)updated.in=makeTs(date,tin);
+  if(tout)updated.out=makeTs(date,tout);
+  S.attendance[date][empId]=updated;
+  persist();
+  const emp=S.employees.find(e=>e.id===empId);
+  showToast("✅ Absensi "+emp.name+" "+fmtDateShort(date)+" disimpan");
+  render();
+}
+
+function monthAtt(empId,mon){
+  // Filter absensi by calendar month (YYYY-MM)
+  return Object.entries(S.attendance)
+    .filter(([k])=>k.startsWith(mon))
+    .map(([k,day])=>({date:k,rec:day[empId]||null}))
+    .filter(e=>e.rec&&e.rec.in)
+    .sort((a,b)=>a.date>b.date?1:-1);
+}
+
+function renderAttHistory(empId){
+  if(!empId)return"";
+  const emp=S.employees.find(e=>e.id===empId);
+  if(!emp)return"";
+  const mon=S.tsMonth;
+  const att=monthAtt(empId,mon);
+  return `
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:0">📅 Riwayat — ${emp.name}</div>
+      <input type="month" class="input-style" style="padding:6px 10px;font-size:11px;width:auto" value="${mon}" onchange="S.tsMonth=this.value;render()"/>
+    </div>
+    ${att.length===0?`<p style="text-align:center;color:var(--text-sub);font-size:12px;padding:12px">Belum ada absensi bulan ini</p>`:`
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>TANGGAL</th><th>MASUK</th><th>PULANG</th><th>JAM</th><th></th></tr></thead>
+      <tbody>
+        ${att.map(({date,rec})=>{
+          const h=rec.out?diffH(rec.in,rec.out):"-";
+          return`<tr>
+            <td>${fmtDateShort(date)} (${dayName(date)})</td>
+            <td>${fmt(rec.in)}</td>
+            <td>${rec.out?fmt(rec.out):"—"}</td>
+            <td>${h!=="-"?h+"j":"—"}</td>
+            <td><button class="btn-sm" style="background:var(--red-light);color:var(--red)" onclick="deleteAttRow('${empId}','${date}')">✕</button></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>`}
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// KARYAWAN
+// ══════════════════════════════════════
+function renderKaryawan(){
+  const flt=S.karFilter;
+  const emps=S.employees.filter(e=>flt==="all"?true:flt==="active"?e.active:!e.active);
+  return `
+  <div class="section-header">
+    <div class="section-title">👥 Karyawan</div>
+    <button class="btn-primary" style="width:auto;padding:8px 14px;font-size:12px" onclick="showAddEmpModal()">+ Tambah</button>
+  </div>
+  <div class="method-tabs">
+    <button class="method-tab${flt==="all"?" active":""}" onclick="S.karFilter='all';render()">Semua</button>
+    <button class="method-tab${flt==="active"?" active":""}" onclick="S.karFilter='active';render()">Aktif</button>
+    <button class="method-tab${flt==="nonactive"?" active":""}" onclick="S.karFilter='nonactive';render()">Non-aktif</button>
+  </div>
+  ${emps.map(e=>`
+  <div class="card" style="padding:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      ${av(e.name,44,12)}
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px">${e.name}</div>
+        <div style="font-size:11px;color:var(--text-sub)">${e.jabatan} • ${e.departemen||""}</div>
+        <div style="font-size:10px;color:var(--text-sub)">${e.nik} • ${idr(e.tarif)}/hari</div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <span class="chip ${e.active?"green":"red"}">${e.active?"Aktif":"Non-aktif"}</span>
+          <span class="chip ${e.hasFp?"blue":"orange"}">${S.bioCreds[e.id]?"👆 Sidik Jari":e.hasFp?"🔢 PIN FP":"No FP"}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn-icon" onclick="showEditEmpModal('${e.id}')" title="Edit">✏️</button>
+        <button class="btn-icon" style="color:var(--red)" onclick="confirmDeleteEmp('${e.id}')" title="Hapus">🗑️</button>
+      </div>
+    </div>
+  </div>`).join("")}
+  `;
+}
+
+function showAddEmpModal(){
+  showModal(`
+  <span class="modal-handle"></span>
+  <div class="modal-title">➕ Tambah Karyawan</div>
+  ${fld("Nama Lengkap",inp("en","text","Nama karyawan"))}
+  ${fld("NIK",inp("enik","text","3201xxxxxx"))}
+  <div class="manual-row">
+    ${fld("Jabatan",inp("ej","text","Helper"))}
+    ${fld("Departemen",inp("ed","text","Lapangan"))}
+  </div>
+  ${fld("Proyek",inp("epr","text","LAWE-LAWE"))}
+  ${fld("Tarif/Hari (Rp)",inp("et","number","185000"))}
+  ${fld("PIN (4 digit)",inp("ep","text","1234","","maxlength='4' pattern='[0-9]*' inputmode='numeric'"))}
+  <button class="btn-green" onclick="doAddEmp()">✅ Simpan Karyawan</button>
+  `);
+}
+
+function doAddEmp(){
+  const name=$("#en")?.value.trim();
+  const nik=$("#enik")?.value.trim();
+  const jab=$("#ej")?.value.trim();
+  const dep=$("#ed")?.value.trim();
+  const proy=$("#epr")?.value.trim();
+  const tarif=parseInt($("#et")?.value)||0;
+  const pin=$("#ep")?.value.trim();
+  if(!name||!nik||!jab||!tarif||pin.length<4){showToast("Lengkapi semua field","warn");return;}
+  const id=genId();
+  S.employees=[...S.employees,{id,name,nik,jabatan:jab,departemen:dep,proyek:proy,tarif,pin,hasFp:false,active:true}];
+  persist();showToast("✅ "+name+" ditambahkan");closeModal();render();
+}
+
+function showEditEmpModal(empId){
+  const e=S.employees.find(x=>x.id===empId);
+  if(!e)return;
+  showModal(`
+  <span class="modal-handle"></span>
+  <div class="modal-title">✏️ Edit — ${e.name}</div>
+  ${fld("Nama Lengkap",inp("een","text","",e.name))}
+  ${fld("NIK",inp("eenik","text","",e.nik))}
+  <div class="manual-row">
+    ${fld("Jabatan",inp("eej","text","",e.jabatan))}
+    ${fld("Departemen",inp("eed","text","",e.departemen||""))}
+  </div>
+  ${fld("Proyek",inp("eepr","text","",e.proyek||""))}
+  ${fld("Tarif/Hari (Rp)",inp("eet","number","",e.tarif))}
+  ${fld("PIN (4 digit)",inp("eep","text","",e.pin,"maxlength='4' pattern='[0-9]*' inputmode='numeric'"))}
+  ${fld("Status",sel("eest",[{v:"true",l:"Aktif"},{v:"false",l:"Non-aktif"}],String(e.active)))}
+  <div style="margin-bottom:12px">
+    <label style="font-size:11px;font-weight:600;color:var(--text-mid);display:block;margin-bottom:5px">SIDIK JARI</label>
+    <button class="btn-purple" onclick="doRegisterFp('${empId}')">👆 ${S.bioCreds[empId]?"Daftar Ulang":"Daftarkan"} Sidik Jari</button>
+  </div>
+  <button class="btn-primary" onclick="doEditEmp('${empId}')">💾 Simpan Perubahan</button>
+  `,()=>{});
+}
+
+function doEditEmp(empId){
+  const name=$("#een")?.value.trim();
+  const nik=$("#eenik")?.value.trim();
+  const jab=$("#eej")?.value.trim();
+  const dep=$("#eed")?.value.trim();
+  const proy=$("#eepr")?.value.trim();
+  const tarif=parseInt($("#eet")?.value)||0;
+  const pin=$("#eep")?.value.trim();
+  const active=$("#eest")?.value==="true";
+  S.employees=S.employees.map(e=>e.id===empId?{...e,name,nik,jabatan:jab,departemen:dep,proyek:proy,tarif,pin,active}:e);
+  persist();showToast("✅ Data disimpan");closeModal();render();
+}
+
+function doRegisterFp(empId){
+  closeModal();
+  fpModalState={pin:"",confirm:"",step:"enter",empId};
+  showModal(buildFpRegisterModal(),()=>{});
+}
+
+function confirmDeleteEmp(empId){
+  const e=S.employees.find(x=>x.id===empId);
+  if(!e)return;
+  showModal(`
+  <span class="modal-handle"></span>
+  <div class="modal-title">🗑️ Hapus Karyawan</div>
+  <div style="background:var(--red-light);border:1.5px solid var(--red);border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:16px">
+    <div style="font-size:32px;margin-bottom:8px">⚠️</div>
+    <div style="font-size:14px;font-weight:700;color:var(--red);margin-bottom:6px">Hapus ${e.name}?</div>
+    <div style="font-size:12px;color:var(--text-mid)">Semua data absensi karyawan ini juga akan dihapus. Tindakan ini tidak dapat dibatalkan.</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-outline" style="flex:1" onclick="closeModal()">Batal</button>
+    <button class="btn-red" style="flex:1" onclick="doDeleteEmp('${empId}')">🗑️ Ya, Hapus</button>
+  </div>
+  `);
+}
+
+function doDeleteEmp(empId){
+  const emp=S.employees.find(e=>e.id===empId);
+  // Remove from employees
+  S.employees=S.employees.filter(e=>e.id!==empId);
+  // Remove attendance records
+  Object.keys(S.attendance).forEach(dateKey=>{
+    if(S.attendance[dateKey][empId]){
+      delete S.attendance[dateKey][empId];
+    }
+  });
+  // Remove bonus records
+  Object.keys(S.bonuses).forEach(mon=>{
+    if(S.bonuses[mon][empId])delete S.bonuses[mon][empId];
+  });
+  // Remove fp creds
+  if(S.fpCreds[empId])delete S.fpCreds[empId];
+  if(S.bioCreds[empId])delete S.bioCreds[empId];
+  persist();
+  showToast("🗑️ "+emp.name+" dihapus");
+  closeModal();render();
+}
+
+function deleteAttRow(empId,date){
+  if(!S.attendance[date])return;
+  delete S.attendance[date][empId];
+  persist();
+  showToast("🗑️ Absensi "+date+" dihapus");
+  render();
+}
+
+// ══════════════════════════════════════
+// LAPORAN
+// ══════════════════════════════════════
+function renderLaporan(){
+  const emps=S.employees.filter(e=>e.active);
+  const mon=S.repMonth;
+  const period=getPeriod(mon);
+  const subTab=S.repTab||"ringkasan";
+
+  return `
+  <div class="section-header">
+    <div class="section-title">📋 Laporan</div>
+    <input type="month" class="input-style" style="padding:6px 10px;font-size:12px;width:auto" value="${mon}" onchange="S.repMonth=this.value;render()"/>
+  </div>
+  <div style="font-size:11px;color:var(--text-sub);margin-bottom:12px">Periode: ${period.label}</div>
+
+  <div class="method-tabs" style="margin-bottom:14px">
+    <button class="method-tab${subTab==="ringkasan"?" active":""}" onclick="S.repTab='ringkasan';render()">🧮 Ringkasan</button>
+    <button class="method-tab${subTab==="lembur"?" active":""}" onclick="S.repTab='lembur';render()">⏰ Lembur</button>
+  </div>
+
+  ${subTab==="ringkasan"?renderLaporanRingkasan(emps,mon):renderLaporanLembur(emps,mon)}
+  `;
+}
+
+function renderLaporanRingkasan(emps,mon){
+  return `
+  <div class="card" style="padding:12px 14px">
+    <div class="card-title">🧮 Ringkasan Gaji</div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>KARYAWAN</th><th>HARI</th><th>LEMBUR</th><th>BONUS</th><th>TOTAL</th><th></th></tr></thead>
+      <tbody>
+        ${emps.map(e=>{
+          const p=calcPay(e.id,mon);
+          return`<tr>
+            <td><div style="font-weight:600;font-size:11px">${e.name}</div><div style="font-size:9px;color:var(--text-sub)">${e.jabatan}</div></td>
+            <td style="text-align:center">${p.days}</td>
+            <td style="text-align:center;color:${p.otH>0?'var(--orange)':'var(--text-sub)'}">${p.otH>0?p.otH+'j':'-'}</td>
+            <td style="text-align:center">${p.bonus>0?idrShort(p.bonus):'-'}</td>
+            <td style="font-weight:700;color:var(--green);font-size:11px">${idrShort(p.total)}</td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <button class="btn-sm" style="background:var(--accent-light);color:var(--accent)" onclick="showBonusModal('${e.id}','${mon}')">+Bonus</button>
+                <button class="btn-sm" style="background:var(--green-light);color:var(--green)" onclick="showSlipModal('${e.id}','${mon}')">Slip</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+function renderLaporanLembur(emps,mon){
+  const {startStr,endStr}=getPeriod(mon);
+  // Tarif default global (bisa diubah per baris)
+  return `
+  <div class="card">
+    <div class="card-title">⏰ Manajemen Lembur</div>
+    <p style="font-size:11px;color:var(--text-sub);margin-bottom:14px">Tambah lembur per tanggal per karyawan. Setiap baris bisa diatur jam & tarif sendiri.</p>
+
+    <!-- FORM TAMBAH LEMBUR -->
+    <div style="background:var(--accent-light);border:1.5px solid var(--accent);border-radius:var(--radius);padding:12px;margin-bottom:16px">
+      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:10px">➕ Tambah Lembur</div>
+      <div class="field">
+        <label>KARYAWAN</label>
+        ${sel("otEmpSel",emps.map(e=>({v:e.id,l:e.name})),S.otSelEmp||"")}
+      </div>
+      <div class="manual-row">
+        <div class="field">
+          <label>TANGGAL</label>
+          <input class="input-style" id="otDate" type="date" value="${S.otDate||nowKey()}" min="${startStr}" max="${endStr}"/>
+        </div>
+        <div class="field">
+          <label>JAM LEMBUR</label>
+          <input class="input-style" id="otJam" type="number" min="0.5" max="24" step="0.5" placeholder="mis: 3" value="${S.otJam||''}"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>TARIF/JAM (Rp) — kosongkan = default</label>
+        <input class="input-style" id="otTarifJam" type="number" min="0" placeholder="${emps.length?Math.round((S.employees.find(e=>e.id===(S.otSelEmp||emps[0]?.id))?.tarif||0)/S.schedule.weekday.hours):0}" value="${S.otTarifJam||''}"/>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>KETERANGAN (opsional)</label>
+        <input class="input-style" id="otKet" type="text" placeholder="mis: Lembur hari Minggu, finishing kabel" value="${S.otKet||''}"/>
+      </div>
+      <button class="btn-primary" style="margin-top:10px" onclick="doAddOt()">➕ Tambah Lembur</button>
+    </div>
+
+    <!-- TABEL LEMBUR PER KARYAWAN -->
+    ${emps.map(e=>{
+      const rows=(S.overtime[e.id]||[]).filter(r=>r.date>=startStr&&r.date<=endStr).sort((a,b)=>a.date>b.date?1:-1);
+      const totalJam=rows.reduce((s,r)=>s+(+(r.jam||0)),0);
+      const totalRp=rows.reduce((s,r)=>s+Math.round((+(r.jam||0))*(+(r.tarifJam||0))),0);
+      return`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          ${av(e.name,28,7)}
+          <div style="font-size:13px;font-weight:600">${e.name}</div>
+          ${rows.length>0?`<span class="chip orange" style="margin-left:auto">${totalJam}j = Rp ${idrShort(totalRp)}</span>`:'<span class="chip" style="margin-left:auto;background:var(--surface-alt);color:var(--text-sub)">Tidak ada lembur</span>'}
+        </div>
+        ${rows.length>0?`
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>TANGGAL</th><th>JAM</th><th>TARIF/JAM</th><th>TOTAL</th><th>KET</th><th></th></tr></thead>
+          <tbody>
+            ${rows.map(r=>{
+              const rp=Math.round((+(r.jam||0))*(+(r.tarifJam||0)));
+              return`<tr>
+                <td style="font-size:10px">${fmtDateShort(r.date)} (${dayName(r.date)})</td>
+                <td style="text-align:center;font-weight:600;color:var(--orange)">${r.jam}j</td>
+                <td style="font-size:10px">Rp ${idrShort(r.tarifJam)}</td>
+                <td style="font-size:10px;font-weight:600;color:var(--green)">Rp ${idrShort(rp)}</td>
+                <td style="font-size:10px;color:var(--text-sub);max-width:80px;white-space:normal">${r.ket||'-'}</td>
+                <td>
+                  <div style="display:flex;gap:3px">
+                    <button class="btn-sm" style="background:var(--accent-light);color:var(--accent)" onclick="showEditOtModal('${e.id}','${r.id}')">✏️</button>
+                    <button class="btn-sm" style="background:var(--red-light);color:var(--red)" onclick="deleteOtRow('${e.id}','${r.id}')">✕</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table></div>`:''}
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function doAddOt(){
+  // sync form state
+  const empId=document.getElementById("otEmpSel")?.value;
+  const date=document.getElementById("otDate")?.value;
+  const jam=parseFloat(document.getElementById("otJam")?.value);
+  const ket=document.getElementById("otKet")?.value.trim()||"";
+  S.otSelEmp=empId;
+  S.otDate=date;
+  S.otJam=isNaN(jam)?"":jam;
+  S.otKet=ket;
+
+  if(!empId){showToast("Pilih karyawan","warn");return;}
+  if(!date){showToast("Isi tanggal","warn");return;}
+  if(!jam||jam<=0){showToast("Isi jam lembur","warn");return;}
+
+  const emp=S.employees.find(e=>e.id===empId);
+  const defaultTarif=Math.round((emp?.tarif||0)/S.schedule.weekday.hours);
+  const tarifRaw=parseFloat(document.getElementById("otTarifJam")?.value);
+  const tarifJam=isNaN(tarifRaw)||tarifRaw<=0?defaultTarif:tarifRaw;
+  S.otTarifJam=tarifJam;
+
+  if(!S.overtime[empId])S.overtime[empId]=[];
+  const newRow={id:"ot"+Date.now(),date,jam,tarifJam,ket};
+  S.overtime[empId]=[...S.overtime[empId],newRow];
+  persist();
+
+  // Reset input jam & ket, keep emp+date+tarif
+  S.otJam="";
+  S.otKet="";
+  showToast("✅ Lembur "+fmtDateShort(date)+" "+jam+"j ditambahkan");
+  render();
+}
+
+function deleteOtRow(empId,rowId){
+  if(!S.overtime[empId])return;
+  const row=S.overtime[empId].find(r=>r.id===rowId);
+  S.overtime[empId]=S.overtime[empId].filter(r=>r.id!==rowId);
+  persist();
+  showToast("🗑️ Lembur "+(row?fmtDateShort(row.date)+" "+row.jam+"j":"")+" dihapus");
+  render();
+}
+
+function showEditOtModal(empId,rowId){
+  const row=(S.overtime[empId]||[]).find(r=>r.id===rowId);
+  if(!row)return;
+  const emp=S.employees.find(e=>e.id===empId);
+  showModal(`
+  <span class="modal-handle"></span>
+  <div class="modal-title">✏️ Edit Lembur — ${emp?.name}</div>
+  <div class="field"><label>TANGGAL</label><input class="input-style" id="eotDate" type="date" value="${row.date}"/></div>
+  <div class="manual-row">
+    <div class="field"><label>JAM LEMBUR</label><input class="input-style" id="eotJam" type="number" min="0.5" step="0.5" value="${row.jam}"/></div>
+    <div class="field"><label>TARIF/JAM (Rp)</label><input class="input-style" id="eotTarif" type="number" min="0" value="${row.tarifJam}"/></div>
+  </div>
+  <div class="field"><label>KETERANGAN</label><input class="input-style" id="eotKet" type="text" value="${row.ket||''}"/></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-outline" style="flex:1" onclick="closeModal()">Batal</button>
+    <button class="btn-primary" style="flex:1" onclick="doEditOtRow('${empId}','${rowId}')">💾 Simpan</button>
+  </div>
+  `);
+}
+
+function doEditOtRow(empId,rowId){
+  const date=document.getElementById("eotDate")?.value;
+  const jam=parseFloat(document.getElementById("eotJam")?.value);
+  const tarifJam=parseFloat(document.getElementById("eotTarif")?.value);
+  const ket=document.getElementById("eotKet")?.value.trim()||"";
+  if(!date||!jam||jam<=0){showToast("Isi data dengan benar","warn");return;}
+  S.overtime[empId]=(S.overtime[empId]||[]).map(r=>r.id===rowId?{...r,date,jam,tarifJam:isNaN(tarifJam)?r.tarifJam:tarifJam,ket}:r);
+  persist();
+  showToast("✅ Lembur diperbarui");
+  closeModal();render();
+}
+
+function showBonusModal(empId,month){
+  const emp=S.employees.find(e=>e.id===empId);
+  const cur=(S.bonuses[month]||{})[empId]||0;
+  showModal(`
+  <span class="modal-handle"></span>
+  <div class="modal-title">💰 Bonus — ${emp.name}</div>
+  ${fld("Jumlah Bonus (Rp)",inp("bonval","number","0",cur))}
+  <button class="btn-green" onclick="saveBonus('${empId}','${month}')">💾 Simpan Bonus</button>
+  `);
+}
+
+function saveBonus(empId,month){
+  const val=parseInt($("#bonval")?.value)||0;
+  if(!S.bonuses[month])S.bonuses[month]={};
+  S.bonuses[month][empId]=val;
+  persist();showToast("✅ Bonus disimpan");closeModal();render();
+}
+
+// ══════════════════════════════════════
+// SLIP GAJI (FORMAT FOTO)
+// ══════════════════════════════════════
+function showSlipModal(empId,month){
+  window._slipCtx={empId,month};
+  const slip=buildSlipHTML(empId,month);
+  showModal(`
+  <span class="modal-handle"></span>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px">📄 Slip Gaji</div>
+    <div style="display:flex;gap:6px">
+      <button class="btn-sm" style="background:var(--orange-light);color:var(--orange)" onclick="closeModal();S.repTab='lembur';render()">⏰ Lembur</button>
+    </div>
+  </div>
+  <div class="no-print" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px">
+    <button class="btn-sm" style="background:var(--accent);color:#fff;padding:9px 4px" onclick="downloadSlip('pdf')">📥 PDF</button>
+    <button class="btn-sm" style="background:var(--green);color:#fff;padding:9px 4px" onclick="downloadSlip('png')">🖼️ Gambar</button>
+    <button class="btn-sm" style="background:var(--purple);color:#fff;padding:9px 4px" onclick="shareSlip()">📤 Bagikan</button>
+  </div>
+  <div class="no-print" style="text-align:right;margin-bottom:10px"><button class="btn-sm" style="background:var(--surface-alt);color:var(--text-mid)" onclick="printSlip()">🖨️ Print</button></div>
+  <div id="slip-print">${slip}</div>
+  `,()=>{});
+}
+
+const SLIP_CSS=`
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    .slip-root{font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#111;background:#fff;padding:10px}
+    .slip-container{background:#fff;border:1.5px solid #d1d5db;border-radius:10px;overflow:hidden;max-width:720px;margin:0 auto}
+
+    /* HEADER — solid color agar tidak hilang saat print */
+    .slip-header{background-color:#1e3a8a!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:3px solid #1d4ed8}
+    .slip-logo{width:44px;height:44px;border-radius:8px;background-color:#fff!important;border:2px solid #93c5fd;display:flex;align-items:center;justify-content:center;color:#1e3a8a!important;font-weight:900;font-size:13px;flex-shrink:0}
+    .slip-company h3{font-size:12px;font-weight:700;color:#fff!important;margin-bottom:3px}
+    .slip-company p{font-size:9px;color:#bfdbfe!important;line-height:1.5}
+    .slip-badge{margin-left:auto;border:1.5px solid #93c5fd;border-radius:20px;padding:3px 12px;color:#fff!important;font-size:9px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+
+    /* TITLE BAR */
+    .slip-title-bar{text-align:center;padding:7px;font-size:11px;font-weight:800;letter-spacing:3px;color:#1e3a8a;text-transform:uppercase;border-bottom:1.5px solid #1e3a8a}
+
+    /* META */
+    .slip-meta{display:grid;grid-template-columns:1fr 1fr;padding:10px 18px;gap:4px;border-bottom:1.5px solid #e2e8f0}
+    .slip-meta-col{display:flex;flex-direction:column;gap:3px}
+    .slip-meta-row{display:flex;align-items:baseline;gap:4px;font-size:9.5px}
+    .slip-meta-lbl{min-width:76px;color:#6b7280;font-weight:500}
+    .slip-meta-sep{color:#9ca3af}
+    .slip-meta-val{font-weight:700;color:#111827}
+
+    /* BODY GRID */
+    .slip-body{display:grid;grid-template-columns:1.15fr .85fr;border-bottom:1.5px solid #e2e8f0}
+
+    /* ATTENDANCE */
+    .slip-att{border-right:1.5px solid #e2e8f0}
+    .slip-section-title{padding:5px 10px;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6b7280;border-bottom:1px solid #e2e8f0}
+    table{width:100%;border-collapse:collapse}
+    th{padding:4px 7px;font-size:7.5px;font-weight:700;color:#6b7280;letter-spacing:.5px;text-transform:uppercase;border-bottom:1.5px solid #d1d5db;border-right:1px solid #e5e7eb;text-align:center}
+    th.date-th{text-align:left}
+    th:last-child,td:last-child{border-right:none}
+    td{padding:3px 7px;font-size:8.5px;color:#374151;border-bottom:1px solid #e5e7eb;border-right:1px solid #f3f4f6;text-align:center}
+    td.date-col{text-align:left;color:#111827;font-weight:500}
+    tr.row-holiday{background-color:#fff1f2!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    tr.row-sunday{background-color:#fffbeb!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    tr.row-saturday{background-color:#f0fdf4!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    tr.row-total{border-top:1.5px solid #1e3a8a}
+    tr.row-total td{font-weight:700;font-size:9px;padding:5px 7px;color:#1e3a8a;background-color:#eff6ff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+
+    /* PAY */
+    .slip-pay{background:#fff}
+    .slip-section-title-pay{padding:5px 10px;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6b7280;border-bottom:1px solid #e2e8f0}
+    .slip-pay-row{display:flex;align-items:center;justify-content:space-between;padding:4px 12px;border-bottom:1px solid #e5e7eb;gap:4px}
+    .slip-pay-row.section-head{border-top:1.5px solid #1e3a8a;border-bottom:1.5px solid #1e3a8a;background-color:#eff6ff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    .slip-pay-row.deduct-row{background-color:#fafafa!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    .pay-lbl{font-size:9px;color:#374151;font-weight:500;white-space:nowrap}
+    .pay-calc{font-size:7.5px;color:#9ca3af;flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+    .pay-val{font-size:9px;font-weight:700;color:#111827;text-align:right;white-space:nowrap}
+    .pay-val.blue{color:#1d4ed8!important}
+    .pay-val.green{color:#059669!important}
+    .pay-val.muted{color:#9ca3af!important;font-weight:400}
+
+    /* NET */
+    .slip-net{background-color:#1e3a8a!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:11px 18px;display:flex;justify-content:space-between;align-items:center}
+    .slip-net-lbl{font-size:9.5px;font-weight:600;color:#bfdbfe!important;letter-spacing:.5px}
+    .slip-net-val{font-size:16px;font-weight:800;color:#fff!important}
+
+    /* SIGNS */
+    .slip-signs{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 18px;gap:10px;border-top:1.5px solid #e2e8f0}
+    .slip-sign{display:flex;flex-direction:column;align-items:center;gap:32px}
+    .sign-title{font-size:8px;color:#6b7280;font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+    .sign-name{border-top:1.5px solid #1d4ed8;padding-top:4px;width:90px;text-align:center;font-size:8.5px;font-weight:700;color:#111827}
+
+`;
+
+function slipFileName(ext){
+  const c=window._slipCtx||{};
+  const emp=S.employees.find(e=>e.id===c.empId);
+  const nm=(emp?emp.name:"karyawan").replace(/[^A-Za-z0-9]+/g,"_");
+  return "Slip-Gaji_"+nm+"_"+(c.month||"")+"."+ext;
+}
+
+function printSlip(){
+  const slipContent=document.getElementById("slip-print")?.innerHTML;
+  if(!slipContent)return;
+  const w=window.open("","_blank","width=800,height=700");
+  if(!w){showToast("Print diblokir — pakai tombol PDF","warn");return;}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${slipFileName("pdf")}</title>
+  <style>${SLIP_CSS}
+    .slip-container{max-width:720px;margin:0 auto}
+    @media print{@page{margin:6mm}.slip-root{padding:0}}
+  </style></head><body><div class="slip-root">${slipContent}</div></body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(()=>w.print(),400);
+}
+
+// Render slip → canvas (tanpa library: HTML → SVG foreignObject → canvas)
+async function renderSlipCanvas(scale){
+  const src=document.getElementById("slip-print");
+  if(!src)throw new Error("Slip tidak ditemukan");
+  const W=760;
+  const fr=document.createElement("iframe");
+  fr.style.cssText="position:fixed;left:-9999px;top:0;width:"+W+"px;height:1200px;border:0;visibility:hidden";
+  document.body.appendChild(fr);
+  await new Promise(res=>{
+    fr.onload=res;
+    fr.srcdoc='<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0"><div class="slip-root" style="width:'+W+'px;box-sizing:border-box"><style>'+SLIP_CSS+'</style>'+src.innerHTML+'</div></body></html>';
+  });
+  const root=fr.contentDocument.querySelector(".slip-root");
+  const H=Math.ceil(root.getBoundingClientRect().height);
+  const xml=new XMLSerializer().serializeToString(root);
+  fr.remove();
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+(W*scale)+'" height="'+(H*scale)+'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
+  const img=new Image();
+  await new Promise((res,rej)=>{
+    img.onload=res;
+    img.onerror=()=>rej(new Error("Gagal merender slip"));
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  });
+  const cv=document.createElement("canvas");
+  cv.width=W*scale;cv.height=H*scale;
+  const ctx=cv.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.drawImage(img,0,0,cv.width,cv.height);
+  return cv;
+}
+const canvasBlob=(cv,type,q)=>new Promise(res=>cv.toBlob(res,type,q));
+
+// JPEG → PDF 1 halaman A4 (tanpa library)
+function jpegToPdf(jpg,imgW,imgH){
+  const pageW=595.28,pageH=841.89,m=24;
+  let w=pageW-2*m,h=w*imgH/imgW;
+  if(h>pageH-2*m){h=pageH-2*m;w=h*imgW/imgH;}
+  const x=(pageW-w)/2,y=pageH-m-h;
+  const enc=new TextEncoder();
+  const parts=[],off=[];let len=0;
+  const push=d=>{const b=typeof d==="string"?enc.encode(d):d;parts.push(b);len+=b.length;};
+  const obj=(n,body)=>{off[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n");};
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW+" "+pageH+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  off[4]=len;
+  push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");
+  push(jpg);push("\nendstream\nendobj\n");
+  const content="q "+w.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+x.toFixed(2)+" "+y.toFixed(2)+" cm /Im0 Do Q";
+  obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  const xref=len;
+  let t="xref\n0 6\n0000000000 65535 f \n";
+  for(let i=1;i<=5;i++)t+=String(off[i]).padStart(10,"0")+" 00000 n \n";
+  t+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  push(t);
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+// Simpan file: APK (Capacitor) → Share sheet; browser/PWA → unduh biasa
+function blobToB64(blob){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob);});
+}
+async function saveFile(blob,name){
+  const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem&&C.Plugins.Share){
+    const data=await blobToB64(blob);
+    const r=await C.Plugins.Filesystem.writeFile({path:name,data,directory:"CACHE"});
+    await C.Plugins.Share.share({title:name,url:r.uri,dialogTitle:"Simpan / Bagikan"});
+    return;
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+async function downloadSlip(kind){
+  try{
+    showToast("Membuat "+kind.toUpperCase()+"…","warn");
+    const cv=await renderSlipCanvas(2);
+    let blob;
+    if(kind==="png"){blob=await canvasBlob(cv,"image/png");}
+    else{
+      const jb=await canvasBlob(cv,"image/jpeg",0.92);
+      blob=jpegToPdf(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height);
+    }
+    await saveFile(blob,slipFileName(kind));
+    showToast("✅ Slip "+kind.toUpperCase()+" siap");
+  }catch(e){
+    showToast("Gagal membuat slip: "+(e&&e.message||e),"err");
+  }
+}
+
+async function shareSlip(){
+  try{
+    const cv=await renderSlipCanvas(2);
+    const jb=await canvasBlob(cv,"image/jpeg",0.92);
+    const pdf=jpegToPdf(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height);
+    const file=new File([pdf],slipFileName("pdf"),{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"Slip Gaji"});
+    }else{
+      await saveFile(pdf,slipFileName("pdf"));
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    showToast("Gagal membagikan slip","err");
+  }
+}
+
+function buildSlipHTML(empId,month){
+  const emp=S.employees.find(e=>e.id===empId);
+  if(!emp)return"";
+  const att=periodAtt(empId,month);
+  const pay=calcPay(empId,month);
+  const period=getPeriod(month);
+  const periodLabel=period.label;
+  const paidDate=new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+
+  // Build all dates in the period
+  const allDates=[];
+  const cur=new Date(period.start);
+  const periodEnd=new Date(period.end);
+  while(cur<=periodEnd){
+    allDates.push(localKey(cur));
+    cur.setDate(cur.getDate()+1);
+  }
+
+  // Att map
+  const attMap={};
+  att.forEach(({date,rec})=>{attMap[date]=rec;});
+
+  // Total jam normal dari absensi (untuk info di tabel)
+  let totalNormalH=0;
+  att.forEach(({date,rec})=>{
+    if(!rec.in)return;
+    const h=rec.out?diffH(rec.in,rec.out):stdHours(date);
+    const norm=stdHours(date);
+    totalNormalH+=Math.min(h,norm);
+  });
+  totalNormalH=+totalNormalH.toFixed(1);
+
+  // Lembur manual per tanggal (map date -> total jam)
+  const otRows=getOtInPeriod(empId,month);
+  const otByDate={};
+  otRows.forEach(r=>{
+    const j=parseFloat(r.jam)||0;
+    otByDate[r.date]=(otByDate[r.date]||0)+j;
+  });
+  const displayOtH=pay.otH;
+
+  const slipNo=String(S.employees.filter(e=>e.active).findIndex(e=>e.id===empId)+1);
+
+  return `
+  <div class="slip-container">
+    <div class="slip-header">
+      <div class="slip-logo">BPP</div>
+      <div class="slip-company">
+        <h3>${COMPANY.name}</h3>
+        <p>${COMPANY.address}</p>
+      </div>
+      <div class="slip-badge">SLIP GAJI</div>
+    </div>
+    <div class="slip-title-bar">Slip Gaji Karyawan</div>
+    <div class="slip-meta">
+      <div class="slip-meta-col">
+        <div class="slip-meta-row"><span class="slip-meta-lbl">No.</span><span class="slip-meta-sep">:</span><span class="slip-meta-val">${slipNo}</span></div>
+        <div class="slip-meta-row"><span class="slip-meta-lbl">Nama</span><span class="slip-meta-sep">:</span><span class="slip-meta-val">${emp.name}</span></div>
+        <div class="slip-meta-row"><span class="slip-meta-lbl">NPWP</span><span class="slip-meta-sep">:</span><span class="slip-meta-val">0</span></div>
+        <div class="slip-meta-row"><span class="slip-meta-lbl">Jabatan</span><span class="slip-meta-sep">:</span><span class="slip-meta-val">${emp.jabatan}</span></div>
+      </div>
+      <div class="slip-meta-col">
+        <div class="slip-meta-row"><span class="slip-meta-lbl">Periode</span><span class="slip-meta-sep">:</span><span class="slip-meta-val" style="font-size:8.5px">${periodLabel}</span></div>
+        <div class="slip-meta-row"><span class="slip-meta-lbl">Departemen</span><span class="slip-meta-sep">:</span><span class="slip-meta-val">${emp.departemen||"Lapangan"}</span></div>
+        <div class="slip-meta-row"><span class="slip-meta-lbl">Tgl Bayar</span><span class="slip-meta-sep">:</span><span class="slip-meta-val" style="font-size:8.5px">${paidDate}</span></div>
+        <div class="slip-meta-row"><span class="slip-meta-lbl">Proyek</span><span class="slip-meta-sep">:</span><span class="slip-meta-val">${emp.proyek||"-"}</span></div>
+      </div>
+    </div>
+
+    <div class="slip-body">
+      <!-- LEFT: ATTENDANCE TABLE -->
+      <div class="slip-att">
+        <div class="slip-section-title">📋 Rekap Kehadiran</div>
+        <table>
+          <thead>
+            <tr>
+              <th class="date-th">TANGGAL</th>
+              <th>H</th>
+              <th>JAM AKTUAL</th>
+              <th>JAM NORMAL</th>
+              <th>JAM LEMBUR</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allDates.map(date=>{
+              const rec=attMap[date];
+              const dtype=dayType(date);
+              // Jam aktual dari clock-in ke clock-out, tidak boleh negatif
+              const hadir=rec&&rec.in?1:0;
+              // Hitung jam kerja: jika out < in berarti lewat tengah malam, tambah 24 jam
+              let aktualH=0;
+              if(rec&&rec.in&&rec.out){
+                let raw=(rec.out-rec.in)/3600000;
+                if(raw<0) raw+=24; // koreksi jika pulang lewat tengah malam
+                aktualH=+Math.max(0,raw).toFixed(1);
+              }
+              // JAM NORMAL = jam kerja aktual
+              const jamNormal=hadir&&rec.out?aktualH:0;
+              // JAM LEMBUR = hanya dari input manual
+              const jamLembur=otByDate[date]||0;
+              // Status kehadiran: H=Hadir, A=Alpha/Absen
+              const statusKode=hadir?"H":"A";
+              const rowCls=dtype==="holiday"?"row-holiday":dtype==="sunday"?"row-sunday":dtype==="saturday"?"row-saturday":"";
+              const jamMasukPulang=rec&&rec.in&&rec.out?fmt(rec.in)+"–"+fmt(rec.out):"";
+              return`<tr class="${rowCls}">
+                <td class="date-col">${fmtDateShort(date)} (${dayName(date)})</td>
+                <td style="text-align:center;font-weight:700;color:${hadir?"#059669":"#e5e7eb"}">${hadir?"✓":""}</td>
+                <td style="text-align:center;font-size:8px;font-weight:600;color:${hadir?"#2563EB":"#d1d5db"}">${hadir?jamMasukPulang:""}</td>
+                <td style="text-align:center;font-weight:600;color:#1e293b">${hadir&&rec.out?jamNormal.toFixed(1):""}</td>
+                <td style="text-align:center;font-weight:700;color:#d97706">${jamLembur>0?jamLembur.toFixed(1):""}</td>
+              </tr>`;
+            }).join("")}
+            <tr class="row-total">
+              <td class="date-col" style="color:#1E40AF">Jumlah</td>
+              <td style="text-align:center;color:#059669;font-weight:800">${pay.days}</td>
+              <td></td>
+              <td style="text-align:center;color:#1E40AF">${totalNormalH} jam</td>
+              <td style="text-align:center;color:#d97706">${displayOtH>0?displayOtH+"j":""}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT: PAY DETAILS -->
+      <div class="slip-pay">
+        <div class="slip-section-title-pay">💰 Perincian Gaji</div>
+        <div class="slip-pay-row">
+          <span class="pay-lbl">Upah Bersih</span>
+          <span class="pay-calc">${pay.days}hr × Rp${emp.tarif.toLocaleString("id-ID")}</span>
+          <span class="pay-val blue">Rp ${idrShort(pay.regular)}</span>
+        </div>
+        <div class="slip-pay-row">
+          <span class="pay-lbl">Pendapatan Lain</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-pay-row">
+          <span class="pay-lbl">Uang Makan</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-pay-row">
+          <span class="pay-lbl">Lembur</span>
+          <span class="pay-calc">${displayOtH}j × Rp${pay.tarifJam.toLocaleString("id-ID")}</span>
+          <span class="pay-val" style="color:#d97706">Rp ${displayOtH>0?idrShort(pay.ot):"—"}</span>
+        </div>
+        ${pay.bonus>0?`<div class="slip-pay-row"><span class="pay-lbl">Bonus</span><span class="pay-calc"></span><span class="pay-val green">Rp ${idrShort(pay.bonus)}</span></div>`:""}
+        <div class="slip-pay-row section-head">
+          <span class="pay-lbl">Total Pendapatan</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val blue">Rp ${idrShort(pay.regular+pay.ot+(pay.bonus||0))}</span>
+        </div>
+        <div class="slip-pay-row deduct-row">
+          <span class="pay-lbl">Pot. Kehadiran</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-pay-row deduct-row">
+          <span class="pay-lbl">Pot. BPJS Kes</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-pay-row deduct-row">
+          <span class="pay-lbl">Pot. BPJS TK</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-pay-row deduct-row">
+          <span class="pay-lbl">Pot. PPh 21</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-pay-row deduct-row">
+          <span class="pay-lbl">Pot. Casbon</span>
+          <span class="pay-calc"></span>
+          <span class="pay-val muted">—</span>
+        </div>
+        <div class="slip-net">
+          <div class="slip-net-lbl">💵 TOTAL GAJI BERSIH</div>
+          <div class="slip-net-val">Rp ${idrShort(pay.total)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slip-signs">
+      <div class="slip-sign">
+        <span class="sign-title">Dibuat Oleh</span>
+        <div style="height:34px"></div>
+        <span class="sign-name">IHWAN HAVID RABANI</span>
+      </div>
+      <div class="slip-sign">
+        <span class="sign-title">Diperiksa Oleh</span>
+        <div style="height:34px"></div>
+        <span class="sign-name">SUWARNI</span>
+      </div>
+      <div class="slip-sign">
+        <span class="sign-title">Karyawan</span>
+        <div style="height:34px"></div>
+        <span class="sign-name">${emp.name}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// PENGATURAN
+// ══════════════════════════════════════
+function renderPengaturan(){
+  const sched=S.schedule;
+  return `
+  <div class="section-title" style="margin-bottom:14px">⚙️ Pengaturan</div>
+
+  <div class="card">
+    <div class="card-title">🕐 Jam Kerja Standar</div>
+    ${["weekday","saturday","sunday","holiday"].map(t=>{
+      const lbl={weekday:"Senin–Jumat",saturday:"Sabtu",sunday:"Minggu",holiday:"Hari Libur"}[t];
+      const s=sched[t];
+      return`<div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:6px;color:var(--text-mid)">${lbl}</div>
+        <div class="manual-row">
+          <div class="field"><label>JAM MASUK</label><input class="input-style" type="time" value="${s.in}" onchange="S.schedule['${t}'].in=this.value;persist()"/></div>
+          <div class="field"><label>JAM PULANG</label><input class="input-style" type="time" value="${s.out}" onchange="S.schedule['${t}'].out=this.value;persist()"/></div>
+        </div>
+        <div class="field"><label>JAM NORMAL (jam)</label><input class="input-style" type="number" min="1" max="24" value="${s.hours}" onchange="S.schedule['${t}'].hours=+this.value;persist()"/></div>
+      </div>`;
+    }).join("")}
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 Tutup Buku</div>
+    ${fld("Tanggal Tutup Buku (1–28)",`<input class="input-style" type="number" min="1" max="28" value="${S.closingDay}" onchange="S.closingDay=+this.value;persist();render()"/>`)}
+    <p style="font-size:11px;color:var(--text-sub)">Periode gaji: tgl ${S.closingDay+1} bulan lalu s/d tgl ${S.closingDay} bulan ini.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔴 Hari Libur Nasional</div>
+    <div style="margin-bottom:10px">
+      ${S.holidays.length===0?`<p style="font-size:12px;color:var(--text-sub)">Belum ada hari libur terdaftar</p>`:
+        S.holidays.sort().map(d=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px">${fmtDateLong(d)} (${dayName(d)})</span>
+          <button class="btn-sm" style="background:var(--red-light);color:var(--red)" onclick="removeHoliday('${d}')">✕ Hapus</button>
+        </div>`).join("")
+      }
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end">
+      <div class="field" style="flex:1;margin-bottom:0">${inp("newHol","date","")}</div>
+      <button class="btn-primary" style="width:auto;padding:10px 14px" onclick="addHoliday()">+ Tambah</button>
+    </div>
+  </div>
+
+  ${renderBackupCard()}
+
+  <div class="card">
+    <div class="card-title">⚠️ Reset Data</div>
+    <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px">Hapus semua data absensi (data karyawan tetap ada).</p>
+    <button class="btn-red" onclick="confirmResetAtt()">🗑️ Reset Semua Absensi</button>
+  </div>
+  `;
+}
+
+
+// ══════════════════════════════════════
+// CADANGAN DATA
+// ══════════════════════════════════════
+function renderBackupCard(){
+  const ls=DB.load("pc_lastsave",0), lb=DB.load("pc_lastbackup",0);
+  const days=Object.keys(S.attendance).length;
+  const fmtDT=t=>t?new Date(t).toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"belum pernah";
+  const stale=!lb||(Date.now()-lb>7*86400000);
+  return `
+  <div class="card">
+    <div class="card-title">💾 Data & Cadangan</div>
+    <div style="font-size:12px;color:var(--text-mid);line-height:1.8;margin-bottom:12px">
+      Data tersimpan otomatis di perangkat ini setiap ada perubahan.<br>
+      Terakhir tersimpan: <b>${fmtDT(ls)}</b><br>
+      Isi: <b>${S.employees.length}</b> karyawan • <b>${days}</b> hari absensi<br>
+      Cadangan terakhir: <b style="color:${stale?"var(--orange)":"var(--green)"}">${fmtDT(lb)}</b>
+    </div>
+    ${stale?`<div style="background:var(--orange-light);color:var(--orange);font-size:11px;font-weight:600;padding:8px 10px;border-radius:8px;margin-bottom:10px">⚠️ Disarankan unduh cadangan minimal seminggu sekali.</div>`:""}
+    <button class="btn-primary" style="margin-bottom:8px" onclick="exportBackup()">⬇️ Unduh Cadangan (JSON)</button>
+    <label class="btn-outline" style="display:block;text-align:center;cursor:pointer">
+      ⬆️ Pulihkan dari Cadangan
+      <input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"/>
+    </label>
+    <p style="font-size:10px;color:var(--text-sub);margin-top:8px">File cadangan berisi PIN karyawan — simpan di tempat aman. Sidik jari perlu didaftarkan ulang bila dipulihkan di HP lain.</p>
+  </div>`;
+}
+
+async function exportBackup(){
+  const data={app:"pullcable-attendance",version:4,exportedAt:new Date().toISOString(),
+    employees:S.employees,attendance:S.attendance,bonuses:S.bonuses,overtime:S.overtime,
+    fpCreds:S.fpCreds,schedule:S.schedule,holidays:S.holidays,closingDay:S.closingDay};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  try{
+    await saveFile(blob,"PullCable-Cadangan-"+nowKey()+".json");
+    DB.save("pc_lastbackup",Date.now());
+    showToast("✅ Cadangan diunduh");render();
+  }catch(e){showToast("Gagal membuat cadangan","err");}
+}
+
+let _pendingImport=null;
+function importBackup(input){
+  const f=input.files&&input.files[0];
+  input.value="";
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||d.app!=="pullcable-attendance"||!Array.isArray(d.employees)||typeof d.attendance!=="object")throw new Error("format");
+      _pendingImport=d;
+      const nDays=Object.keys(d.attendance).length;
+      showModal(`
+      <span class="modal-handle"></span>
+      <div class="modal-title">⬆️ Pulihkan Cadangan</div>
+      <div style="font-size:12px;color:var(--text-mid);margin-bottom:14px;line-height:1.7">
+        File: <b>${d.employees.length}</b> karyawan, <b>${nDays}</b> hari absensi<br>
+        Dibuat: ${d.exportedAt?new Date(d.exportedAt).toLocaleString("id-ID"):"-"}<br>
+        <b style="color:var(--red)">Data saat ini akan DITIMPA.</b>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-outline" style="flex:1" onclick="closeModal();_pendingImport=null">Batal</button>
+        <button class="btn-green" style="flex:1" onclick="doImportBackup()">Pulihkan</button>
+      </div>`);
+    }catch(e){showToast("File cadangan tidak valid","err");}
+  };
+  r.readAsText(f);
+}
+function doImportBackup(){
+  const d=_pendingImport;if(!d)return;
+  S.employees=d.employees;
+  S.attendance=d.attendance||{};
+  S.bonuses=d.bonuses||{};
+  S.overtime=d.overtime||{};
+  S.fpCreds=d.fpCreds||{};
+  S.bioCreds={};
+  if(d.schedule)S.schedule=d.schedule;
+  S.holidays=d.holidays||[];
+  S.closingDay=d.closingDay||25;
+  _pendingImport=null;
+  persist();closeModal();render();
+  showToast("✅ Data dipulihkan — daftarkan ulang sidik jari","ok");
+}
+
+function addHoliday(){
+  const v=document.getElementById("newHol")?.value;
+  if(!v){showToast("Pilih tanggal","warn");return;}
+  if(S.holidays.includes(v)){showToast("Sudah ada","warn");return;}
+  S.holidays=[...S.holidays,v];
+  persist();render();
+  showToast("✅ Hari libur ditambahkan");
+}
+
+function removeHoliday(d){
+  S.holidays=S.holidays.filter(x=>x!==d);
+  persist();render();
+}
+
+function confirmResetAtt(){
+  showModal(`
+  <span class="modal-handle"></span>
+  <div class="modal-title">⚠️ Reset Absensi</div>
+  <div style="background:var(--red-light);border:1.5px solid var(--red);border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:16px">
+    <div style="font-size:32px;margin-bottom:8px">⚠️</div>
+    <div style="font-size:14px;font-weight:700;color:var(--red);margin-bottom:6px">Hapus SEMUA data absensi?</div>
+    <div style="font-size:12px;color:var(--text-mid)">Tindakan ini tidak dapat dibatalkan. Data karyawan dan pengaturan tetap aman.</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-outline" style="flex:1" onclick="closeModal()">Batal</button>
+    <button class="btn-red" style="flex:1" onclick="doResetAtt()">🗑️ Ya, Reset</button>
+  </div>
+  `);
+}
+
+function doResetAtt(){
+  S.attendance={};S.bonuses={};S.overtime={};
+  persist();closeModal();render();
+  showToast("✅ Semua absensi direset");
+}
+
+// ══════════════════════════════════════
+// ATTACH EVENTS
+// ══════════════════════════════════════
+function attachEvents(){
+  // sync employee selectors
+  const abse=document.getElementById("abse");
+  if(abse)abse.addEventListener("change",e=>{S.absSelEmp=e.target.value;S.absPinVal="";render();});
+  const absfpe=document.getElementById("absfpe");
+  if(absfpe)absfpe.addEventListener("change",e=>{S.absSelEmp=e.target.value;render();});
+  const absmane=document.getElementById("absmane");
+  if(absmane)absmane.addEventListener("change",e=>{S.absSelEmp=e.target.value;render();});
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+render();
+
+// PWA: service worker agar bisa dipakai offline & dipasang sebagai aplikasi
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

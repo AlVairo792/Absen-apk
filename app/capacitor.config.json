@@ -1,0 +1,7 @@
+{
+  "appId": "id.pullcable.attendance",
+  "appName": "PullCable Attendance",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
