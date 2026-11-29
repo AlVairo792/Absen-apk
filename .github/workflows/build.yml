@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Capacitor Android APK
 
 on:
   push:
@@ -13,21 +13,39 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Setup Capacitor & Android platform
+        run: |
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+
+          if [ ! -d android ]; then
+            npx cap init "Absen App" "com.alvairo792.absen" --web-dir app
+            npx cap add android
+          fi
+
+          npx cap sync android
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          
+          name: absen-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
